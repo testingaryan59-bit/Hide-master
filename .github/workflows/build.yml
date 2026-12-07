@@ -1,0 +1,63 @@
+name: Build HideMaster APK
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Setup Java
+      uses: actions/setup-java@v3
+      with:
+        java-version: '17'
+        distribution: 'temurin'
+
+    - name: Setup Android SDK
+      uses: android-actions/setup-android@v2
+
+    - name: Install NDK
+      run: |
+        echo "y" | sdkmanager "ndk;25.2.9519653"
+        echo "y" | sdkmanager "cmake;3.22.1"
+
+    - name: Clone HideMaster source
+      run: |
+        git clone https://github.com/topjohnwu/Magisk temp_magisk || true
+        # Download our project zip
+        # Baby: yahan apna source daalna hoga
+        # Abhi main zip se extract karke build karta hun
+        mkdir -p HideMaster
+        
+    - name: Checkout own repo
+      uses: actions/checkout@v3
+      with:
+        path: HideMaster
+
+    - name: Grant execute permission
+      run: chmod +x HideMaster/gradlew
+
+    - name: Build Debug APK
+      run: |
+        cd HideMaster
+        ./gradlew assembleDebug --stacktrace
+
+    - name: Upload APK
+      uses: actions/upload-artifact@v3
+      with:
+        name: HideMaster-debug
+        path: HideMaster/app/build/outputs/apk/debug/app-debug.apk
+        retention-days: 7
+
+    - name: Create Release
+      uses: softprops/action-gh-release@v1
+      if: github.ref == 'refs/heads/main'
+      with:
+        tag_name: v1.0-${{ github.run_number }}
+        name: HideMaster v1.0 (Build ${{ github.run_number }})
+        files: HideMaster/app/build/outputs/apk/debug/app-debug.apk
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

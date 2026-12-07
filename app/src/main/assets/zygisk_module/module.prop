@@ -1,0 +1,6 @@
+id=hidemaster
+name=HideMaster
+version=v1.0
+versionCode=1
+author=HideMaster
+description=Per-app root & integrity hide engine

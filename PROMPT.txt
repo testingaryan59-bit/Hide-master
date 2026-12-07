@@ -1,0 +1,52 @@
+=== HideMaster — Android Studio Setup Prompt ===
+
+Paste this into AI assistant inside Android Studio after opening the project:
+
+---
+
+This is an Android project called HideMaster. It has two modules:
+- `app` → Kotlin UI + installer
+- `zygisk` → C++ NDK Zygisk module
+
+Do the following:
+
+1. In Android Studio: File → Open → select HideMaster folder
+2. When asked about Gradle wrapper: click "Use Gradle Wrapper"
+3. In local.properties, set your SDK path:
+   sdk.dir=/Users/YourName/Library/Android/sdk   (Mac)
+   sdk.dir=C\:\\Users\\YourName\\AppData\\Local\\Android\\Sdk   (Windows)
+4. Install NDK: File → SDK Manager → SDK Tools → NDK (Side by Side) ✓ → Apply
+5. Sync Project (elephant icon top right)
+6. Build → Make Project
+
+After build:
+- The C++ code compiles to libhidemaster.so for arm64-v8a and armeabi-v7a
+- Those .so files get copied to app/src/main/assets/zygisk_module/zygisk/
+- Final APK includes everything
+
+To install:
+- Build → Generate Signed APK (or just Run for debug)
+- Install APK on device
+- Open HideMaster → tap "Install Module" (needs root)
+- Reboot device
+- Select apps to protect → toggle ON
+- Done ✓
+
+APatch + ReZygisk needed:
+- Install ReZygisk module in APatch first
+- Then install HideMaster APK
+- Module activates via Zygisk automatically
+
+What each file does:
+main.cpp         → Zygisk entry, detects target app, activates hooks
+hook_engine.cpp  → Coordinates all hooks after app spawns
+fs_filter.cpp    → Hides /proc/maps, /proc/self/fd, blocks su paths
+prop_spoof.cpp   → Spoofs ro.build.tags, ro.debuggable etc
+pkg_filter.cpp   → Hides root app packages from PackageManager
+config_reader.cpp→ Reads per-app profiles from /data/adb/hidemaster/profiles/
+RootBridge.kt   → Root commands via libsu, saves profiles
+ModuleInstaller.kt → Extracts assets + installs Zygisk module
+MainActivity.kt  → UI: app list, toggles, status
+OtpBridge.kt    → SMS/OTP capture from real SIM
+
+---

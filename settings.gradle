@@ -1,0 +1,3 @@
+rootProject.name = "HideMaster"
+include ':app'
+include ':zygisk'

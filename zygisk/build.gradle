@@ -1,0 +1,57 @@
+plugins {
+    id 'com.android.library'
+}
+
+android {
+    compileSdk 33
+    namespace 'com.hidemaster.zygisk'
+
+    defaultConfig {
+        minSdk 29
+        externalNativeBuild {
+            cmake {
+                cppFlags "-std=c++17 -O2"
+                abiFilters "arm64-v8a", "armeabi-v7a"
+                arguments "-DANDROID_STL=c++_static"
+            }
+        }
+    }
+
+    externalNativeBuild {
+        cmake {
+            path "src/main/cpp/CMakeLists.txt"
+            version "3.22.1"
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+        }
+    }
+}
+
+// After build, copy SO to app assets
+tasks.whenTaskAdded { task ->
+    if (task.name.contains("externalNativeBuild")) {
+        task.doLast {
+            def arm64So = file("build/intermediates/cmake/release/obj/arm64-v8a/libhidemaster.so")
+            def v7aSo = file("build/intermediates/cmake/release/obj/armeabi-v7a/libhidemaster.so")
+            def outDir = file("../app/src/main/assets/zygisk_module/zygisk")
+            outDir.mkdirs()
+            if (arm64So.exists()) arm64So.copyTo(new File(outDir, "arm64-v8a.so"), true)
+            if (v7aSo.exists()) v7aSo.copyTo(new File(outDir, "armeabi-v7a.so"), true)
+            println "Zygisk SOs copied to assets"
+        }
+    }
+}
+
+android {
+    defaultConfig {
+        externalNativeBuild {
+            cmake {
+                targets "hidemaster"
+            }
+        }
+    }
+}
