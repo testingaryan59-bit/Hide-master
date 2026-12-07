@@ -33,7 +33,7 @@ jobs:
         mkdir -p HideMaster
         
     - name: Checkout own repo
-      uses: actions/checkout@v4
+      uses: actions/checkout@v3
       with:
         path: HideMaster
 
@@ -46,7 +46,7 @@ jobs:
         ./gradlew assembleDebug --stacktrace
 
     - name: Upload APK
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@v3
       with:
         name: HideMaster-debug
         path: HideMaster/app/build/outputs/apk/debug/app-debug.apk
