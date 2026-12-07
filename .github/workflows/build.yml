@@ -53,7 +53,7 @@ jobs:
         retention-days: 7
 
     - name: Create Release
-      uses: softprops/action-gh-release@v4
+      uses: softprops/action-gh-release@v3
       if: github.ref == 'refs/heads/main'
       with:
         tag_name: v1.0-${{ github.run_number }}
